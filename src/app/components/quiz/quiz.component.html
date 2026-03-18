@@ -1,0 +1,116 @@
+@if (allLearned) {
+  <!-- Все вопросы выучены -->
+  <div class="quiz quiz--complete">
+    <div class="complete">
+      <div class="complete__icon">🏆</div>
+      <h2 class="complete__title">Тема изучена!</h2>
+      <p class="complete__subtitle">
+        Вы правильно ответили на все {{ quiz.totalCount() }} вопросов по теме
+        <strong>{{ currentTopicTitle }}</strong> по 3 раза.
+      </p>
+      <button class="btn btn--primary" (click)="reset()">Начать заново</button>
+    </div>
+  </div>
+} @else if (quiz.currentQuestion()) {
+  <div class="quiz">
+    <!-- Шапка с прогрессом темы -->
+    <div class="quiz__header">
+      <div class="quiz__topic-info">
+        <span class="quiz__topic-name">{{ currentTopicTitle }}</span>
+        <span class="quiz__stats">{{ quiz.learnedCount() }} / {{ quiz.totalCount() }} выучено</span>
+      </div>
+      <div class="quiz__topic-bar">
+        <div
+          class="quiz__topic-bar-fill"
+          [style.width.%]="(quiz.learnedCount() / quiz.totalCount()) * 100"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Карточка вопроса -->
+    <div class="quiz__card">
+      <!-- Прогресс этого вопроса (3 звезды) -->
+      <div class="quiz__q-progress">
+        <span class="quiz__q-label">Прогресс вопроса:</span>
+        <div class="quiz__stars">
+          @for (i of [1, 2, 3]; track i) {
+            <span class="quiz__star" [class.quiz__star--filled]="correctCount() >= i">★</span>
+          }
+        </div>
+        <div class="quiz__q-bar">
+          <div class="quiz__q-bar-fill" [style.width.%]="progressPercent()"></div>
+        </div>
+      </div>
+
+      <!-- Текст вопроса -->
+      <div class="quiz__question">
+        <pre class="quiz__question-text">{{ quiz.currentQuestion()!.text }}</pre>
+      </div>
+
+      @if (isMultiple()) {
+        <p class="quiz__hint">Выберите все правильные варианты</p>
+      } @else {
+        <p class="quiz__hint">Выберите один вариант ответа</p>
+      }
+
+      <!-- Варианты ответов -->
+      <div class="quiz__answers">
+        @for (answer of quiz.currentQuestion()!.answers; track answer.id) {
+          <button
+            class="answer"
+            [class]="'answer ' + getAnswerClass(answer.id)"
+            [disabled]="submitted()"
+            (click)="toggleAnswer(answer.id)"
+          >
+            <span class="answer__marker">
+              @if (submitted() && isCorrectAnswer(answer.id)) { ✓ }
+              @else if (submitted() && isSelected(answer.id) && !isCorrectAnswer(answer.id)) { ✗ }
+              @else { {{ answer.id.toUpperCase() }} }
+            </span>
+            <span class="answer__text">{{ answer.text }}</span>
+          </button>
+        }
+      </div>
+
+      <!-- Кнопки действий -->
+      @if (!submitted()) {
+        <div class="quiz__actions">
+          <button
+            class="btn btn--primary"
+            [disabled]="selectedIds().size === 0"
+            (click)="submit()"
+          >
+            Ответить
+          </button>
+          <button class="btn btn--ghost" (click)="skip()">Не знаю</button>
+        </div>
+      }
+
+      <!-- Результат -->
+      @if (submitted() && feedback()) {
+        <div class="feedback" [class]="'feedback--' + feedback()!.result">
+          <div class="feedback__header">
+            @if (feedback()!.result === 'correct') {
+              <span class="feedback__icon">✅</span>
+              <span class="feedback__title">Правильно!</span>
+            } @else if (feedback()!.result === 'incorrect') {
+              <span class="feedback__icon">❌</span>
+              <span class="feedback__title">Неправильно</span>
+            } @else {
+              <span class="feedback__icon">💡</span>
+              <span class="feedback__title">Вот правильный ответ</span>
+            }
+          </div>
+          <p class="feedback__explanation">{{ feedback()!.explanation }}</p>
+          <button class="btn btn--primary" (click)="next()">
+            Следующий вопрос →
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="quiz quiz--loading">
+    <p>Загрузка вопросов...</p>
+  </div>
+}

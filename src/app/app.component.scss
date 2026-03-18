@@ -1,0 +1,71 @@
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #161929;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  overflow-y: auto;
+  position: relative;
+}
+
+// Hamburger button — visible only on mobile
+.app-menu-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 200;
+  width: 40px;
+  height: 40px;
+  background: #1a1d2e;
+  border: 1px solid #2a2d3e;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 8px;
+
+  span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #e2e8f0;
+    border-radius: 2px;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+}
+
+// Dark overlay — visible when mobile menu is open
+.app-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 99;
+}
+
+@media (max-width: 767px) {
+  .app-menu-btn {
+    display: flex;
+  }
+
+  .app-layout--menu-open {
+    .app-overlay {
+      display: block;
+    }
+
+    .app-menu-btn span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .app-menu-btn span:nth-child(2) {
+      opacity: 0;
+    }
+    .app-menu-btn span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+  }
+}
